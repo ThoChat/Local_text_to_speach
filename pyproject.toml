@@ -1,0 +1,27 @@
+[project]
+name = "podcast-tts"
+version = "0.1.0"
+description = "Render two-voice podcast scripts with local neural text-to-speech (Kokoro)"
+readme = "README.md"
+authors = [
+    { name = "ThoChat", email = "83350421+ThoChat@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "kokoro-onnx>=0.6.1",
+    "numpy>=2.5.5",
+    "pyyaml>=6.0.4",
+    "soundfile>=0.14.0",
+]
+
+[project.scripts]
+podcast = "podcast_tts.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

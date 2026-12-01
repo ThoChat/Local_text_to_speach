@@ -1,0 +1,9 @@
+# Global pronunciation lexicon, applied to every episode before synthesis.
+# Whole words, case-sensitive; write the replacement the way it should sound.
+# An episode's own `lexicon:` front-matter entries override these.
+# Audition a fix with:  uv run podcast preview "the word in a sentence" -v af_heart
+
+e.g.: for example
+i.e.: that is
+vs.: versus
+etc.: et cetera

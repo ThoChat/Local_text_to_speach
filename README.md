@@ -39,6 +39,9 @@ A blank line starts a new paragraph of the same speaker.
 SAM: ...
 ```
 
+`speakers` is optional with the Kokoro engine. Without it, the hosts are ALEX
+(`af_heart`) and SAM (`af_aoede`), both American female.
+
 Other front-matter keys: `engine` (`kokoro`, default, or `say`), `variant`
 (`fp32`, `fp16`, `int8`), `lang` (default phonemizer language for all speakers).
 Unknown keys are rejected, so typos fail fast.
@@ -53,10 +56,48 @@ Unknown keys are rejected, so typos fail fast.
 | `podcast voices [--engine say]` | List voices. |
 | `podcast download [--variant int8]` | Fetch model files. |
 
-Kokoro voice names encode language and gender: `af_*` American female,
-`am_*` American male, `bf_*`/`bm_*` British, `ff_siwis` French, and so on
-([full list and quality grades](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)).
-The best-rated English voices are `af_heart`, `af_bella`, `bf_emma`, `am_michael`, `am_fenrir`, `bm_george`.
+## Voices
+
+Kokoro has 54 voices, all stored in `models/voices-v1.0.bin`, which `podcast download`
+fetches together with the model. The first letter of a voice name is the language
+(`a` American English, `b` British English, ...), the second is `f` female or `m` male.
+The voice also sets the phonemizer language, so a `b*` voice gets British pronunciation.
+
+| Accent | Female | Male |
+|---|---|---|
+| American English | `af_` alloy, aoede, bella, heart, jessica, kore, nicole, nova, river, sarah, sky | `am_` adam, echo, eric, fenrir, liam, michael, onyx, puck, santa |
+| British English | `bf_` alice, emma, isabella, lily | `bm_` daniel, fable, george, lewis |
+
+Other languages: Spanish `e*`, French `ff_siwis` (only one), Hindi `h*`, Italian `i*`,
+Japanese `j*`, Brazilian Portuguese `p*`, Mandarin `z*`. There is no German voice.
+
+Quality varies a lot. The best-rated English voices are `af_heart`, `af_bella`, `bf_emma`,
+`am_michael`, `am_fenrir` and `bm_george`. Grades for every voice are in
+[VOICES.md](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md) (names and grades only, no audio).
+For two hosts, an American and a British voice are easier to tell apart than two of the same accent.
+
+### Testing voices
+
+**In the browser, without installing anything:** the official demo,
+[hexgrad/Kokoro-TTS](https://huggingface.co/spaces/hexgrad/Kokoro-TTS) on Hugging Face.
+It may queue you when busy. Sites such as kokorottsai.com and kokorotts.net are not
+affiliated with the model author.
+
+**Locally, with your own text** (plays right away; `-o` saves a file instead):
+
+```sh
+uv run podcast voices                                          # list available voices
+uv run podcast preview "Welcome back to the show." -v bf_emma
+uv run podcast preview "Welcome back to the show." -v bf_emma --speed 1.1
+uv run podcast preview "Welcome back to the show." -v am_michael -o michael.wav
+```
+
+Test with a sentence from your episode, ideally one with the technical terms
+it contains. The same command checks lexicon fixes.
+
+The `say` engine uses the macOS system voices (`podcast voices --engine say`,
+`podcast preview "..." --engine say -v Daniel`). They render instantly but sound
+much worse, so use them only for drafts.
 
 ## Architecture
 

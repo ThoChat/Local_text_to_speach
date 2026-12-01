@@ -2,7 +2,7 @@
 
     ---
     title: My episode
-    speakers:
+    speakers:                   <- optional for Kokoro; default ALEX af_heart, SAM af_aoede
       ALEX: {voice: af_heart}
       SAM:  {voice: am_michael, speed: 1.05}
     ---
@@ -90,6 +90,8 @@ _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*$")
 _SPEAKER_NAME = re.compile(r"[A-Za-z][\w\-]*")
 _KEYS = {"title", "engine", "variant", "lang", "speakers", "pauses", "lexicon", "output"}
 _SPEAKER_KEYS = {"voice", "speed", "lang"}
+# Hosts used when a Kokoro script has no `speakers` key
+DEFAULT_SPEAKERS = {"ALEX": "af_heart", "SAM": "af_aoede"}
 
 
 def load(path: str | Path) -> Episode:
@@ -119,7 +121,11 @@ def parse(text: str, source: Path | None = None) -> Episode:
             f"(allowed: {', '.join(sorted(_KEYS))})"
         )
 
-    speakers = _parse_speakers(meta.get("speakers"), where)
+    engine = str(meta.get("engine", "kokoro"))
+    raw_speakers = meta.get("speakers")
+    if raw_speakers is None and engine == "kokoro":
+        raw_speakers = dict(DEFAULT_SPEAKERS)
+    speakers = _parse_speakers(raw_speakers, where)
     pauses = _parse_pauses(meta.get("pauses") or {}, where)
     lexicon = _parse_lexicon(meta.get("lexicon") or {}, where)
 
@@ -140,7 +146,7 @@ def parse(text: str, source: Path | None = None) -> Episode:
 
     return Episode(
         title=str(meta.get("title") or (source.stem if source else "Untitled")),
-        engine=str(meta.get("engine", "kokoro")),
+        engine=engine,
         speakers=speakers,
         events=events,
         source=source,
@@ -156,7 +162,7 @@ def _parse_speakers(raw: object, where: str) -> dict[str, Speaker]:
     if not isinstance(raw, dict) or not raw:
         raise PodcastError(
             f"{where}: front matter needs a 'speakers' mapping, e.g.\n"
-            "  speakers:\n    ALEX: {voice: af_heart}\n    SAM: {voice: am_michael}"
+            "  speakers:\n    ALEX: {voice: af_heart}\n    SAM: {voice: af_aoede}"
         )
     speakers: dict[str, Speaker] = {}
     for name, cfg in raw.items():

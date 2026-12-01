@@ -58,6 +58,16 @@ def test_speed_out_of_range_is_rejected():
         parse(HEADER.replace("{voice: af_heart}", "{voice: af_heart, speed: 3}") + "ALEX: hi\n")
 
 
+def test_default_speakers_when_omitted():
+    ep = parse("---\ntitle: T\n---\nALEX: hi\nSAM: hello\n")
+    assert {n: s.voice for n, s in ep.speakers.items()} == {"ALEX": "af_heart", "SAM": "af_aoede"}
+
+
+def test_default_speakers_only_for_kokoro():
+    with pytest.raises(PodcastError, match="needs a 'speakers' mapping"):
+        parse("---\ntitle: T\nengine: say\n---\nALEX: hi\n")
+
+
 def test_custom_pauses_and_output_path(tmp_path):
     src = tmp_path / "ep.md"
     ep = parse(HEADER.replace("title: Test", "title: T\npauses: {turn: 0.8}\noutput: out/ep.m4a") + "ALEX: hi\n", source=src)

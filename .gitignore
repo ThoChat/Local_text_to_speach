@@ -238,3 +238,4 @@ models/
 # Episode scripts and renders stay local; only the folder itself is tracked
 /episodes/*
 !/episodes/.gitkeep
+CLAUDE.md
